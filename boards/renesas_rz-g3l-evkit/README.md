@@ -16,13 +16,21 @@ is no Yocto build and no bootloader flashing involved — write the image to a
 microSD card, boot, install the toolchain, and you can cross-compile LVGL.
 
 Both LVGL rendering paths run well here — software rendering across the A55
-cores, and GPU rendering through NanoVG on OpenGL ES. Two ready-made
-configurations are provided in this folder:
+cores, and GPU rendering through NanoVG on OpenGL ES.
 
-| Defconfig                              | Rendering                                                      | Demo      |
-| -------------------------------------- | -------------------------------------------------------------- | --------- |
-| [`sw.defconfig`](sw.defconfig)         | Software rendering, NEON + 2 draw units; Wayland DMABUF/EGL, DRM | Benchmark |
-| [`nanovg.defconfig`](nanovg.defconfig) | GPU rendering (NanoVG/GLES) + glTF; Wayland EGL, DRM EGL         | Benchmark |
+Each configuration is listed in [`manifest.json`](manifest.json), so the LVGL Editor
+can create and reconfigure the project from it. It's built from
+[`configs/base.defconfig`](../../configs/base.defconfig), this folder's
+[`board.defconfig`](board.defconfig) (UI resolution) and fragments from
+[`configs/fragments/`](../../configs/fragments):
+
+| Configuration               | Fragments                        | Rendering                                       |
+| --------------------------- | -------------------------------- | ----------------------------------------------- |
+| Wayland, software rendering | `wayland_dmabuf`, `sw`, `neon`   | Software, NEON + 2 draw units, Wayland DMABUF   |
+| Wayland, GPU rendering      | `wayland_egl`, `nanovg` (+ `3d`) | NanoVG on OpenGL ES, Wayland EGL, optional 3D   |
+| DRM + EGL, GPU rendering    | `drm_egl`, `nanovg` (+ `3d`)     | NanoVG on OpenGL ES, directly on DRM/KMS        |
+
+Optional fragments for every configuration: `debug`, `asserts`, `demos`, `benchmark`, `system_libs`.
 
 ## Buy
 
@@ -34,12 +42,14 @@ card — you need to provide both.
 ## Benchmark
 
 Results of LVGL's benchmark demo at 1280x720, 32-bit color (`XRGB8888`), with a
-16 ms refresh period (60 FPS target), measured with the two defconfigs in this
-folder over the **Wayland** backend.
+16 ms refresh period (60 FPS target), measured with the two Wayland
+configurations above. The numbers come from the earlier `sw.defconfig` and
+`nanovg.defconfig` files of this board. The current configurations differ a bit,
+for example in `LV_DRAW_LAYER_SIMPLE_BUF_SIZE` and logging, so your results can differ.
 
 ### Software rendering
 
-NEON-accelerated, 2 draw units, DMABUF backend ([`sw.defconfig`](sw.defconfig)):
+NEON-accelerated, 2 draw units, DMABUF backend ("Wayland, software rendering"):
 
 | Name                      | Avg. CPU | Avg. FPS | Avg. time | render time | flush time |
 | :------------------------ | -------: | -------: | --------: | ----------: | ---------: |
@@ -63,7 +73,7 @@ NEON-accelerated, 2 draw units, DMABUF backend ([`sw.defconfig`](sw.defconfig)):
 
 ### NanoVG (GPU) rendering
 
-EGL backend ([`nanovg.defconfig`](nanovg.defconfig)):
+EGL backend ("Wayland, GPU rendering"):
 
 | Name                      | Avg. CPU | Avg. FPS | Avg. time | render time | flush time |
 | :------------------------ | -------: | -------: | --------: | ----------: | ---------: |
@@ -327,24 +337,25 @@ source env/bin/activate
 pip install kconfiglib pcpp
 ```
 
-Make sure the SDK environment has been activated, then select one of the two board configurations.
-Software rendering:
+Make sure the SDK environment has been activated, then configure with the
+fragments of one configuration (the LVGL Editor does this for you by writing
+`project.defconfig`). Software rendering with the benchmark demo:
 
 ```shell
-defconfig boards/renesas_rz-g3l-evkit/sw.defconfig
+F=configs/fragments
+cmake -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DDEFCONFIG="configs/base.defconfig;boards/renesas_rz-g3l-evkit/board.defconfig;$F/wayland_dmabuf.defconfig;$F/sw.defconfig;$F/neon.defconfig;$F/benchmark.defconfig"
 ```
 
 Or GPU rendering with NanoVG:
 
 ```shell
-defconfig boards/renesas_rz-g3l-evkit/nanovg.defconfig
+F=configs/fragments
+cmake -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DDEFCONFIG="configs/base.defconfig;boards/renesas_rz-g3l-evkit/board.defconfig;$F/wayland_egl.defconfig;$F/nanovg.defconfig;$F/benchmark.defconfig"
 ```
 
-Both write a `.config` at the repository root, which you can further tweak with
-`menuconfig`. Then build:
+Then build:
 
 ```shell
-cmake -B build -GNinja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
@@ -360,32 +371,32 @@ the binary over:
 scp build/bin/lvglsim root@<board IP>:/home/root/
 ```
 
-The `nanovg.defconfig` build also enables glTF. If you switch the demo to the 3D
-truck, copy the `3d` folder next to the binary:
+For 3D, add the `3d_demos.defconfig` fragment to a GPU configuration and copy
+the `3d` folder next to the binary:
 
 ```shell
 scp -r 3d root@<board IP>:/home/root/
 ```
 
-Both configurations compile in the DRM and Wayland backends, so pick one at
-runtime with `-b`. On the stock image Weston is already running, which makes
-Wayland the natural choice:
+On the stock image Weston is already running, which makes Wayland the natural
+choice:
 
 ```shell
-./lvglsim -b wayland -f
+./lvglsim -f
 ```
 
 Use `-f` to fill the whole screen and `-m` to maximize the window but keep the
 taskbar visible. `-W` and `-H` set the window size, e.g.
-`./lvglsim -b wayland -W 1280 -H 720`. Run `./lvglsim -h` for all options and
+`./lvglsim -W 1280 -H 720`. Run `./lvglsim -h` for all options and
 `-B` to list the backends compiled into your binary.
 
-To drive the display directly through DRM/KMS instead, stop Weston first so it
-releases the display, then run with the DRM backend:
+To drive the display directly through DRM/KMS instead, build the
+"DRM + EGL, GPU rendering" configuration and stop Weston first so it releases
+the display:
 
 ```shell
 systemctl stop weston weston.socket
-./lvglsim -b drm
+./lvglsim
 ```
 
 If the truck demo can't find its assets, set `LV_LINUX_3D_PATH` to the directory
@@ -394,19 +405,16 @@ holding them, e.g. `export LV_LINUX_3D_PATH=/home/root/3d`.
 #### Driver backends
 
 The benchmarks above were taken over Wayland, which is the natural fit on the
-stock image since Weston is already running. The two configurations differ in
-how they hand buffers to the compositor:
+stock image since Weston is already running. The two Wayland configurations
+differ in how they hand buffers to the compositor:
 
-- `sw.defconfig` builds both `CONFIG_LV_WAYLAND_USE_DMABUF` and
-  `CONFIG_LV_WAYLAND_USE_EGL`. Software rendering pairs with DMABUF, which
-  passes the rendered buffer to Weston without an extra copy.
-- `nanovg.defconfig` uses `CONFIG_LV_WAYLAND_BACKEND_EGL`, required for the GPU
-  and glTF paths.
+- `wayland_dmabuf` (software rendering) uses `CONFIG_LV_WAYLAND_USE_DMABUF`,
+  which passes the rendered buffer to Weston without an extra copy.
+- `wayland_egl` + `nanovg` (GPU rendering) uses `CONFIG_LV_WAYLAND_USE_EGL`,
+  required for the GPU and glTF paths.
 
-Both also enable the DRM backend with `CONFIG_LV_LINUX_DRM_BACKEND_EGL`, so you
-can drive the display directly without a compositor, as described above. LVGL
-ships further ready-made DRM defconfigs in
-[`lvgl/configs/defconfigs/`](https://github.com/lvgl/lvgl/tree/master/configs/defconfigs).
+The `drm_egl` + `nanovg` fragments drive the display directly without a
+compositor, as described above.
 
 ### Debugging
 

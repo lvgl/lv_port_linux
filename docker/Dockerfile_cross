@@ -16,6 +16,7 @@ RUN apt-get update && \
     build-essential \
     ca-certificates \
     python3-venv \
+    python3-kconfiglib \
     libevdev-dev \
     curl \
     git \

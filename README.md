@@ -149,8 +149,33 @@ Note that this requires an LVGL built with `LV_USE_GLTF` enabled
 
 ## Configuring LVGL
 
-Configuration lives in a `.config` file at the repository root. When it exists,
-the build uses it; otherwise it falls back to `configs/get_started.defconfig`.
+The build picks its configuration in this order:
+
+1. `project.defconfig` at the repository root, written by the LVGL Editor /
+   Project Creator from the `configs` listed in `manifest.json` (or
+   `boards/<board>/manifest.json`).
+2. `.config` at the repository root.
+3. `DEFCONFIG` (CMake cache variable), `configs/get_started.defconfig` by default.
+
+The first one found wins. If `project.defconfig` exists, CMake ignores `.config`
+and `DEFCONFIG`. Delete it, or let the Editor write a new one, before you use the
+other two.
+
+### Defconfig fragments
+
+`configs/base.defconfig` holds the settings shared by every configuration.
+`configs/fragments/` holds small fragments that are merged on top of it, later
+ones overriding earlier ones: display backends (`sdl`, `wayland`, `drm`,
+`fbdev`, their `_egl`/`_dmabuf`/`_g2d` variants), renderers (`sw`, `neon`,
+`nanovg`) and features (`3d`, `demos`, `debug`, `asserts`, `system_libs`).
+`boards/<board>/board.defconfig` sets the board's UI resolution
+(`CONFIG_UI_HOR_RES`/`CONFIG_UI_VER_RES`).
+
+To merge fragments without the Editor, pass them as a `;`-separated list:
+
+```bash
+cmake -B build -DDEFCONFIG="configs/base.defconfig;configs/fragments/sdl.defconfig;configs/fragments/sw.defconfig;configs/fragments/demos.defconfig"
+```
 
 The Kconfig tools (`defconfig`, `menuconfig`) come from `kconfiglib` and must be
 run from the repository root, where the top-level `Kconfig` lives.
@@ -181,7 +206,8 @@ features, fonts and demos:
 menuconfig
 ```
 
-Save and exit, then rebuild:
+Save and exit, then rebuild. If a `project.defconfig` exists, move it aside first,
+otherwise CMake ignores `.config`:
 
 ```bash
 cmake -B build

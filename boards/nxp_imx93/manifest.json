@@ -1,8 +1,16 @@
 {
   "name": "i.MX 93 Evaluation Kit",
+  "group": [
+    "Linux",
+    "NXP"
+  ],
   "maintainer": "LVGL",
-  "hostOperatingsystem": ["Linux"],
-  "environment": ["Yocto"],
+  "hostOperatingsystem": [
+    "Linux"
+  ],
+  "environment": [
+    "Yocto"
+  ],
   "hardware": {
     "chipVendor": "NXP",
     "manufacturer": "NXP",
@@ -12,7 +20,8 @@
       "RAM": "2 GB LPDDR4X / LPDDR4 16-Bit data bus with inline ECC (3.7 GT/s)",
       "Flash": "16 GB eMMC5.1 Micro SD Card",
       "GPU": "PowerVR"
-    }
+    },
+    "Resolution": "1280x800"
   },
   "description": "The i.MX 93 applications processors are the first in the i.MX portfolio to integrate the scalable Arm Cortex-A55 core, bringing performance and energy efficiency to Linux®-based edge applications and the Arm Ethos™-U65 microNPU, enabling developers to create more capable, cost-effective and energy-efficient ML applications. The i.MX 93 EVK for 11x11mm sample provides a platform for comprehensive evaluation of the i.MX 93 applications processors and also includes the ability to measure power consumption on the power rails. ",
   "shortDescription": "Powerful NXP Cortex®-A55 based device for embedded Linux.",
@@ -24,7 +33,93 @@
   "buy_now_links": [
     "https://www.nxp.com/design/design-center/development-boards-and-designs/i-mx-evaluation-and-development-boards/i-mx-93-evaluation-kit:i.MX93EVK"
   ],
-  "branches": ["release/v9.2"],
   "getStartedInstructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/nxp_imx93/README.md)",
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "Wayland + G2D",
+      "description": "Rendering accelerated by NXP's G2D (PXP) in a Wayland window. Needs the NXP Yocto SDK with libg2d.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/nxp_imx93/board.defconfig",
+        "configs/fragments/wayland_g2d.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "Framebuffer",
+      "description": "Software rendering to /dev/fb0 with touch via evdev. Stop Weston first.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/nxp_imx93/board.defconfig",
+        "configs/fragments/fbdev.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "DRM",
+      "description": "Software rendering to DRM/KMS dumb buffers with touch via evdev. Stop Weston first.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/nxp_imx93/board.defconfig",
+        "configs/fragments/drm.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "Wayland",
+      "description": "Software rendering in a Wayland window. Keep Weston running.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/nxp_imx93/board.defconfig",
+        "configs/fragments/wayland.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    },
+    {
+      "name": "System libraries",
+      "description": "Use libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the board's SDK.",
+      "defconfigs": [
+        "configs/fragments/system_libs.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
   "settings": []
 }

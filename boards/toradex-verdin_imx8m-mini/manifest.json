@@ -1,8 +1,18 @@
 {
   "name": "Toradex Verdin imx8mm",
+  "group": [
+    "Linux",
+    "NXP",
+    "Toradex"
+  ],
   "maintainer": "LVGL",
-  "hostOperatingsystem": ["Linux"],
-  "environment": ["Torizon", "Yocto"],
+  "hostOperatingsystem": [
+    "Linux"
+  ],
+  "environment": [
+    "Torizon",
+    "Yocto"
+  ],
   "hardware": {
     "chipVendor": "NXP",
     "manufacturer": "Toradex",
@@ -12,7 +22,8 @@
       "RAM": "2 GB LPDDR4 32-Bit data bus with inline ECC (1500 MT/s)",
       "Flash": "16GB eMMC Flash",
       "GPU": "2D: Vivante GC320, 3D: Vivante GCNanoUltra"
-    }
+    },
+    "Resolution": "1920x1080?"
   },
   "description": "The Verdin imx8m mini is a cost-effective Computer on Module (CoM) based on the NXP imx8m mini processor, offering up to four Cortex-A53 cores. It features integrated Wi-Fi 5 and Bluetooth 5.3, Torizon’s OTA updates, device monitoring, and remote access. Designed for power-constrained applications, the Verdin imx8m mini includes advanced power management and hardware-based security for secure boot and cryptographic acceleration.",
   "shortDescription": "Powerful Cortex®-A53 based device for embedded Linux.",
@@ -25,7 +36,82 @@
   "buy_now_links": [
     "https://www.toradex.com/computer-on-modules/verdin-arm-family/nxp-imx-8m-mini-nano"
   ],
-  "branches": ["release/v9.2"],
   "getStartedInstructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/blob/master/boards/toradex-verdin_imx8m-mini/README.md#getting-started)",
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "Framebuffer",
+      "description": "Software rendering to /dev/fb0 with touch via evdev. Stop Weston first.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/toradex-verdin_imx8m-mini/board.defconfig",
+        "configs/fragments/fbdev.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "DRM",
+      "description": "Software rendering to DRM/KMS dumb buffers with touch via evdev. Stop Weston first.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/toradex-verdin_imx8m-mini/board.defconfig",
+        "configs/fragments/drm.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "Wayland",
+      "description": "Software rendering in a Wayland window. Keep Weston running.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/toradex-verdin_imx8m-mini/board.defconfig",
+        "configs/fragments/wayland.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    },
+    {
+      "name": "System libraries",
+      "description": "Use libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the board's SDK.",
+      "defconfigs": [
+        "configs/fragments/system_libs.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
   "settings": []
 }

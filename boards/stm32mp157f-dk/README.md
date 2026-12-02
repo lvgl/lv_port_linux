@@ -115,11 +115,26 @@ activating the SDK can look like, depending on where it's installed:
 ```shell
 . /root/STM32MPU_workspace/Developer-Package/SDK/environment-setup-cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi
 ```
-Build the project:
+The build configures LVGL with Kconfig, which needs `kconfiglib` on the host:
+
 ```shell
-cmake -B build -DCONFIG=wayland -DCMAKE_BUILD_TYPE=Release
+python3 -m venv env
+source env/bin/activate
+pip install kconfiglib pcpp
+```
+
+Build the project with the "Wayland" configuration and the demos:
+```shell
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DDEFCONFIG="configs/base.defconfig;boards/stm32mp157f-dk/board.defconfig;configs/fragments/wayland.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
 cmake --build build -j$(nproc)
 ```
+
+The configurations of this board are listed in [`manifest.json`](manifest.json). The LVGL Editor
+creates and reconfigures the project from them by writing `project.defconfig` at the repository
+root. Without the Editor, pass the fragments to CMake as shown here. Each configuration starts with
+`configs/base.defconfig` and [`board.defconfig`](board.defconfig) (UI resolution), followed by
+fragments from [`configs/fragments/`](../../configs/fragments). Optional fragments for every
+configuration: `debug`, `asserts`, `demos`, `benchmark` and `system_libs`.
 
 ### Run the project
 
@@ -140,19 +155,17 @@ the whole screen.
 
 This board supports a few different driver backends.
 
-The `cmake -B build -DCONFIG=wayland` command above uses Wayland, which is
+The "Wayland" configuration above uses the `wayland` fragment, which is
 suitable while the Wayland desktop environment is active.
 
-The `sdl` defaults also work unmodified.
+The `sdl` fragment also works unmodified.
 
-The `drm-egl-2d` defaults can be used for the DRM driver backend. You must stop
-the Wayland compositor first. Run `systemctl stop weston-graphical-session`.
-You should also disable all OpenGL config options in the `drm-egl-2d` defaults
-since they depend on OpenGL ES 3 while only OpenGL ES 2 is available on this board.
+The "DRM" configuration uses DRM/KMS dumb buffers with software rendering. It
+avoids OpenGL, which is needed here since the GPU only supports OpenGL ES 2 while
+the EGL backends need OpenGL ES 3. You must stop the Wayland compositor first.
+Run `systemctl stop weston-graphical-session`. Delete the `build` folder, then:
 ```shell
-cp configs/drm-egl-2d.defaults lv_conf.defaults
-# now disable LV_USE_OPENGLES and LV_LINUX_DRM_USE_EGL in lv_conf.defaults
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DDEFCONFIG="configs/base.defconfig;boards/stm32mp157f-dk/board.defconfig;configs/fragments/drm.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
 ```
 
 ### Debugging

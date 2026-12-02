@@ -162,16 +162,10 @@ git clone --recurse-submodules https://github.com/lvgl/lv_port_linux.git
 
 **IMPORTANT**: 
 
-- default application from lv_port_linux runs the widget demo. To run the benchmark demo, modify `lv_port_linux/main.c` : 
+- The default application runs the widgets demo (`demos` fragment). To run the benchmark
+  demo instead, add the `benchmark` fragment (see *Choosing a configuration* below).
 
-```c
-/*Create a Demo*/
-// lv_demo_widgets();
-// lv_demo_widgets_start_slideshow();
-lv_demo_benchmark();
-```
-
-Build the docker image and the lvgl benchmark application:
+Build the docker image and the lvgl application:
 
 ```bash
 cd lv_port_linux
@@ -180,25 +174,31 @@ docker build --platform linux/arm64/v8 -t lvgl-build-arm64-image -f docker/Docke
 # Start the docker image
 docker run -it --rm --platform linux/arm64/v8 -v $(pwd):/app lvgl-build-arm64-image
 
-cmake -B build -DCONFIG=default
+cmake -B build -DDEFCONFIG="configs/base.defconfig;boards/texas-instruments_sk-am62p-lp/board.defconfig;configs/fragments/fbdev.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
 cmake --build build -j$(nproc)
 ```
 
-#### Modifying the default config
+This builds the "Framebuffer" configuration with the demos.
 
-Adjust `lv_conf.defaults` to select the drivers and libraries that will be compiled by
-modifying the following definitions, setting them to `1` or `0`
+#### Choosing a configuration
 
-You can also start with a default config based on the drivers you want to use,
-you can find a default config for each graphic driver inside the configs folder.
+The configurations of this board are listed in [`manifest.json`](manifest.json). The LVGL Editor
+creates and reconfigures the project from them by writing `project.defconfig` at the repository
+root. Without the Editor, pass the fragments to CMake as above. Each configuration starts with
+`configs/base.defconfig` and [`board.defconfig`](board.defconfig) (UI resolution), followed by
+fragments from [`configs/fragments/`](../../configs/fragments):
 
-You can replace `lv_conf.defaults` manually or use CMake to build another config:
+| Configuration | Fragments | Description |
+| --- | --- | --- |
+| Framebuffer | `fbdev`, `sw`, `neon` | Software rendering to /dev/fb0 with touch via evdev. Stop Weston first. |
+| DRM | `drm`, `sw`, `neon` | Software rendering to DRM/KMS dumb buffers with touch via evdev. Stop Weston first. |
+| Wayland | `wayland`, `sw`, `neon` | Software rendering in a Wayland window. Keep Weston running. |
 
-```bash
-cmake -B build -DCONFIG=<config_name> 
-```
-
-With `<config_name>` the name of the config without the `.defaults` extension, eg: `configs/wayland.defaults` becomes `wayland`.
+Optional fragments for every configuration: `debug` (logs, CPU/FPS monitor), `asserts`, `demos`,
+`benchmark` and `system_libs` (libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the SDK).
+To try another configuration, delete the `build` folder and run `cmake` with its fragments.
+If `project.defconfig` or `.config` exists at the repository root, move it aside too, otherwise
+CMake ignores the fragments.
 
 ### Run the project 
 
@@ -253,7 +253,8 @@ cd lvgl
 git checkout <branch_name_or_commit_hash>
 ```
 
-The file `main.c` is the default application provided and is configured to run the benchmark demo provided by LVGL library.
+The file `main.c` is the default application provided and runs the demo enabled by the fragments: the benchmark with `benchmark`, otherwise the widgets demo with `demos`.
+If the `ui` folder holds a UI exported from the LVGL Editor, `main.c` initializes it instead of a demo.
 
 The main steps to create your own application are:
 

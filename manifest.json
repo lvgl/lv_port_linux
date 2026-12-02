@@ -1,121 +1,174 @@
 {
-    "name": "LVGL on Linux",
-    "maintainer": "LVGL",
-    "hostOperatingsystem": [
-        "Linux"
-    ],
-    "environment": [
-        "CMake",
-        "SDL",
-        "DRM",
-        "Linux"
-    ],
-    "description": "Example project to use LVGL on top of Linux graphics stack. Currently supported backends are either legacy framebuffer (fbdev), modern DRM/KMS, or SDL2.",
-    "shortDescription": "CMake project for Linux devices supporting various display drivers.",
-    "urlToClone": "https://github.com/lvgl/lv_port_linux",
-    "logos": [
-        "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/linux/logo.svg"
-    ],
-    "image": "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/linux/logo.svg",
-    "branches": [
-        "release/v9.2"
-    ],
-    "settings": [
+  "name": "LVGL on Linux",
+  "group": [
+    "Linux"
+  ],
+  "maintainer": "LVGL",
+  "hostOperatingsystem": [
+    "Linux"
+  ],
+  "environment": [
+    "CMake",
+    "SDL",
+    "DRM",
+    "Linux"
+  ],
+  "description": "Example project to use LVGL on top of Linux graphics stack. Currently supported backends are either legacy framebuffer (fbdev), modern DRM/KMS, SDL2, or Wayland.",
+  "shortDescription": "CMake project for Linux devices supporting various display drivers.",
+  "urlToClone": "https://github.com/lvgl/lv_port_linux",
+  "logos": [
+    "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/linux/logo.svg"
+  ],
+  "image": "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/linux/logo.svg",
+  "hardware": {
+    "Resolution": "800x480?"
+  },
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "SDL",
+      "description": "Window on the desktop (X11 or Wayland) via SDL2, software rendering. Best for development on a PC.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/sdl.defconfig",
+        "configs/fragments/sw.defconfig"
+      ]
+    },
+    {
+      "name": "SDL, GPU rendering",
+      "description": "NanoVG on OpenGL ES in an SDL2 window. Needed for 3D.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/sdl_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
         {
-            "type": "dropdown",
-            "label": "Color Depth",
-            "options": [
-                {
-                    "name": "16 (RGB565)",
-                    "value": "16"
-                },
-                {
-                    "name": "24 (RGB565)",
-                    "value": "24"
-                },
-                {
-                    "name": "32 (RGB565)",
-                    "value": "32"
-                }
-            ],
-            "actions": [
-                {
-                    "toReplace": "LV_COLOR_DEPTH \\d+",
-                    "newContent": "LV_COLOR_DEPTH {value}",
-                    "filePath": "lv_conf.defaults"
-                }
-            ]
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
         },
         {
-            "type": "dropdown",
-            "label": "Show performance monitor",
-            "options": [
-                {
-                    "name": "Yes",
-                    "value": "1",
-                    "default": "true"
-                },
-                {
-                    "name": "No",
-                    "value": "0"
-                }
-            ],
-            "actions": [
-                {
-                    "toReplace": "LV_USE_PERF_MONITOR .*",
-                    "newContent": "LV_USE_PERF_MONITOR {value}",
-                    "filePath": "lv_conf.defaults"
-                }
-            ]
-        },
-        {
-            "type": "dropdown",
-            "label": "Select display driver",
-            "options": [
-                {
-                    "name": "Linux frame buffer device",
-                    "value": "0",
-                    "default": "true"
-                },
-                {
-                    "name": "DRM",
-                    "value": "1"
-                },
-                {
-                    "name": "SDL",
-                    "value": "2"
-                },
-                {
-                    "name": "Wayland",
-                    "value": "3"
-                }
-            ],
-            "actions": [
-                {
-                    "ifValue": "0",
-                    "toReplace": "LV_USE_LINUX_FBDEV +\\d+",
-                    "newContent": "LV_USE_LINUX_FBDEV 1",
-                    "filePath": "lv_conf.defaults"
-                },
-                {
-                    "ifValue": "1",
-                    "toReplace": "LV_USE_LINUX_DRM +\\d+",
-                    "newContent": "LV_USE_LINUX_DRM 1",
-                    "filePath": "lv_conf.defaults"
-                },
-                {
-                    "ifValue": "2",
-                    "toReplace": "LV_USE_SDL +\\d+",
-                    "newContent": "LV_USE_SDL 1",
-                    "filePath": "lv_conf.defaults"
-                },
-                {
-                    "ifValue": "3",
-                    "toReplace": "LV_USE_WAYLAND +\\d+",
-                    "newContent": "LV_USE_WAYLAND 1",
-                    "filePath": "lv_conf.defaults"
-                }
-            ]
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
         }
-    ]
+      ]
+    },
+    {
+      "name": "Wayland",
+      "description": "Software rendering in a Wayland window.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/wayland.defconfig",
+        "configs/fragments/sw.defconfig"
+      ]
+    },
+    {
+      "name": "Wayland, GPU rendering",
+      "description": "NanoVG on OpenGL ES via Wayland EGL. Needed for 3D.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/wayland_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DRM",
+      "description": "Software rendering to DRM/KMS dumb buffers, input via evdev. No desktop needed.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/drm.defconfig",
+        "configs/fragments/sw.defconfig"
+      ]
+    },
+    {
+      "name": "DRM + EGL, GPU rendering",
+      "description": "NanoVG on OpenGL ES directly on DRM/KMS, input via evdev.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/drm_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Framebuffer",
+      "description": "Software rendering to /dev/fb0, input via evdev. Works on any Linux device.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/fbdev.defconfig",
+        "configs/fragments/sw.defconfig"
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
+  "settings": []
 }

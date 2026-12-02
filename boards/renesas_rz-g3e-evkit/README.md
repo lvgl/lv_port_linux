@@ -115,14 +115,17 @@ will be able to run on the board.
 - Before doing anything else in the terminal, make sure the SDK environment variables
   have been set as mentioned above. Run
   `. /opt/rz-vlp/5.0.8/environment-setup-cortexa55-poky-linux`.
-- We recommend using `drm-egl-2d` config for this board. Select it by running
+- Install `kconfiglib`, used to configure LVGL:
+  `python3 -m venv env && source env/bin/activate && pip install kconfiglib pcpp`
+- We recommend the "DRM + EGL" configuration for this board. Select it, with the demos, by running
 
   ```shell
-    cmake -B build -DCONFIG=drm-egl-2d -GNinja
+  cmake -B build -GNinja -DDEFCONFIG="configs/base.defconfig;boards/renesas_rz-g3e-evkit/board.defconfig;configs/fragments/drm_egl.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
   ```
   The SDK includes `cmake` and `ninja` so you don't need to install them.
 
-- Edit `src/main.c` if you want to change the default demo.
+- Use the `benchmark` fragment instead of `demos` to run the benchmark, or edit `src/main.c`
+  to change the default demo.
 - Build the project. 
   ```shell
   ninja -C build -j$(nproc) lvglsim
@@ -135,15 +138,24 @@ will be able to run on the board.
   Run `systemctl stop weston weston.socket` to stop weston and the weston socket.
 - Run `./lvglsim` to start the app.
 
-You can also use the wayland configuration. Select it with:
+You can also use the "Wayland" configuration. Delete the `build` folder, and any
+`project.defconfig` or `.config` at the repository root (CMake ignores the fragments while
+one of them exists). Then select it with:
 
 ```shell
-cmake -B build -DCONFIG=wayland
+cmake -B build -GNinja -DDEFCONFIG="configs/base.defconfig;boards/renesas_rz-g3e-evkit/board.defconfig;configs/fragments/wayland.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
 ```
 
+The configurations of this board are listed in [`manifest.json`](manifest.json). The LVGL Editor
+creates and reconfigures the project from them by writing `project.defconfig` at the repository
+root. Without the Editor, pass the fragments to CMake as shown here. Each configuration starts with
+`configs/base.defconfig` and [`board.defconfig`](board.defconfig) (UI resolution), followed by
+fragments from [`configs/fragments/`](../../configs/fragments). Optional fragments for every
+configuration: `debug`, `asserts`, `demos`, `benchmark` and `system_libs`.
+
 You can give `-W` and `-H` arguments to `lvglsim` to change the window size.
-E.g. `./lvglsim -W 1920 -H 1080`. This project uses OpenGL ES
-by default since it was found to have the best flushing performance, especially when
+E.g. `./lvglsim -W 1920 -H 1080`. The "DRM + EGL" configuration presents frames through
+OpenGL ES since it was found to have the best flushing performance, especially when
 the refresh period is 16 ms (60 FPS target).
 
 ### Debugging
