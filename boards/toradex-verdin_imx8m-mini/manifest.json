@@ -32,7 +32,7 @@
     "https://static.lvgl.io/lvgl_project_creator/meta/images/nxp/logo.svg",
     "https://static.lvgl.io/lvgl_project_creator/meta/images/toradex/logo.svg"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/toradex-verdin_imx8m-mini/toradex-imx8m.webp",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/toradex/toradex-imx8m.webp",
   "buy_now_links": [
     "https://www.toradex.com/computer-on-modules/verdin-arm-family/nxp-imx-8m-mini-nano"
   ],

@@ -30,7 +30,7 @@
   "logos": [
     "https://static.lvgl.io/lvgl_project_creator/meta/images/texas_instruments/logo.svg"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/lv_port_texas_sk-am62p-lp/master/board_images/ti-sk-am62p-lp.webp",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/texas_instruments/ti-sk-am62p-lp.webp",
   "buy_now_links": [
     "https://www.ti.com/tool/SK-AM62P-LP"
   ],
