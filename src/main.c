@@ -18,6 +18,22 @@
     #include <lv_demo_truck.h>
 #endif /*CONFIG_LV_USE_DEMO_TRUCK*/
 
+#if HAS_UI
+    /* Header exported by the LVGL Editor into the ui/ folder */
+    #include "ui.h"
+#endif /*HAS_UI*/
+
+/* UI resolution, set in project.defconfig by the LVGL Editor */
+#ifndef CONFIG_UI_HOR_RES
+    #define CONFIG_UI_HOR_RES 800
+#endif
+#ifndef CONFIG_UI_VER_RES
+    #define CONFIG_UI_VER_RES 480
+#endif
+
+#define STR_(x) #x
+#define STR(x)  STR_(x)
+
 #include "lib/driver_backends.h"
 #include "lib/simulator_util.h"
 #include "lib/simulator_settings.h"
@@ -77,8 +93,8 @@ static void configure_simulator(int argc, char ** argv)
     const char * env_w = getenv("LV_SIM_WINDOW_WIDTH");
     const char * env_h = getenv("LV_SIM_WINDOW_HEIGHT");
     /* Default values */
-    settings.window_width = atoi(env_w ? env_w : "800");
-    settings.window_height = atoi(env_h ? env_h : "480");
+    settings.window_width = atoi(env_w ? env_w : STR(CONFIG_UI_HOR_RES));
+    settings.window_height = atoi(env_h ? env_h : STR(CONFIG_UI_VER_RES));
 
     /* Parse the command-line options. */
     while((opt = getopt(argc, argv, "b:fmW:H:R:BVh")) != -1) {
@@ -175,7 +191,12 @@ int main(int argc, char ** argv)
     }
 #endif
 
-#ifdef CONFIG_LV_USE_DEMO_TRUCK
+#if HAS_UI
+    /* Initialize the UI exported from the LVGL Editor. "A:ui" is where the
+     * file-based assets are, relative to the working directory. Then load one
+     * of your screens, e.g. lv_screen_load(home_create()); */
+    ui_init("A:ui");
+#elif defined(CONFIG_LV_USE_DEMO_TRUCK)
     const char * assets_path = getenv("LV_LINUX_3D_PATH");
     if(!assets_path) {
         assets_path = "3d";
@@ -187,7 +208,10 @@ int main(int argc, char ** argv)
         model_path = "3d/lvgl_logo.glb";
     }
     lv_demo_gltf(model_path);
-#elif LV_BUILD_DEMOS
+#elif LV_USE_DEMO_BENCHMARK
+    /*Run benchmark*/
+    lv_demo_benchmark();
+#elif LV_USE_DEMO_WIDGETS
     /*Create a Demo*/
     lv_demo_widgets();
     lv_demo_widgets_start_slideshow();

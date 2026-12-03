@@ -1,10 +1,18 @@
 {
   "name": "STM32MP257F-DK",
+  "groups": [
+    "Linux",
+    "ST"
+  ],
   "maintainer": "LVGL",
-  "hostOperatingsystem": ["Linux"],
-  "environment": ["CMake"],
+  "host_operating_system": [
+    "Linux"
+  ],
+  "environment": [
+    "CMake"
+  ],
   "hardware": {
-    "chipVendor": "ST",
+    "chip_vendor": "ST",
     "manufacturer": "ST",
     "specs": {
       "MPU": "Dual Cortex-A35 @1.5 GHz",
@@ -12,20 +20,126 @@
       "RAM": "4 GB LPDDR4",
       "Flash": "8 GB eMMC + Micro SD Card",
       "GPU": "3D Vivante GC8000UL (OpenGL ES 3.2)",
-      "NPU": "1.35 TOPS"
+      "NPU": "1.35 TOPS",
+      "Resolution": "1920x1080?"
     }
   },
   "description": "ST's Discovery kit for the STM32MP25 series: a dual Cortex-A35 MPU with a Cortex-M33 real-time core, a Vivante GC8000UL 3D GPU and a 1.35 TOPS NPU. Runs LVGL's 2D and 3D/glTF rendering on Wayland or DRM.",
-  "shortDescription": "STMicroelectronics MP2 processor devkit with 3D GPU and NPU",
-  "urlToClone": "https://github.com/lvgl/lv_port_linux.git",
+  "short_description": "STMicroelectronics MP2 processor devkit with 3D GPU and NPU",
+  "url_to_clone": "https://github.com/lvgl/lv_port_linux.git",
   "logos": [
-    "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/st/logo.svg"
+    "https://static.lvgl.io/lvgl_project_creator/meta/images/st/logo.svg"
   ],
   "buy_now_links": [
     "https://www.st.com/en/evaluation-tools/stm32mp257f-dk.html"
   ],
   "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/stm32mp257f-dk/stm32mp257f-dk.png",
-  "branches": ["release/v9.4"],
-  "getStartedInstructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/stm32mp257f-dk/README.md)",
+  "get_started_instructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/stm32mp257f-dk/README.md)",
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "Wayland, software rendering",
+      "description": "NEON-accelerated software rendering with 2 draw units, presented via Wayland DMABUF.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/stm32mp257f-dk/board.defconfig",
+        "configs/fragments/wayland_dmabuf.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "Wayland, GPU rendering",
+      "description": "NanoVG on OpenGL ES 3.2 (GC8000UL GPU) via Wayland EGL. Required for 3D.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/stm32mp257f-dk/board.defconfig",
+        "configs/fragments/wayland_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DRM + EGL, GPU rendering",
+      "description": "NanoVG on OpenGL ES 3.2 directly on DRM/KMS. Stop Weston first.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/stm32mp257f-dk/board.defconfig",
+        "configs/fragments/drm_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    },
+    {
+      "name": "System libraries",
+      "description": "Use libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the board's SDK.",
+      "defconfigs": [
+        "configs/fragments/system_libs.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
   "settings": []
 }

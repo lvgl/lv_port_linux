@@ -1,30 +1,93 @@
 {
   "name": "F&S PicoCore™MX93",
+  "groups": [
+    "Linux",
+    "NXP",
+    "F&S"
+  ],
   "maintainer": "LVGL",
-  "hostOperatingsystem": ["Linux"],
-  "environment": ["Yocto"],
+  "host_operating_system": [
+    "Linux"
+  ],
+  "environment": [
+    "Yocto"
+  ],
   "hardware": {
-    "chipVendor": "NXP",
+    "chip_vendor": "NXP",
     "manufacturer": "F&S",
     "specs": {
       "MPU": "Dual Cortex-A55 @1.7GHz",
       "MCU": "Cortex-M33 @250MHz",
       "RAM": "2 GB LPDDR4",
       "Flash": "64GB eMMC",
-      "GPU": "PXP"
+      "GPU": "PXP",
+      "Resolution": "1024x600"
     }
   },
   "description": "The F&S PicoCore™MX93 is a highly capable dual core compact SoM MPU (System-on-Module) which exposes abundant IO through its board-to-board mezzanine connectors. The processor is a dual-core 64-bit ARM Cortex-A55. The evaluation kit comes with a 1024x600 capacitive touch display and an evaluation board for the SoM which breaks-out some common interfaces like USB, Ethernet, serial, GPIO, SD Card, and more.",
-  "shortDescription": "Powerful NXP Cortex\u00ae-A55 based device for embedded Linux.",
-  "urlToClone": "https://github.com/lvgl/lv_port_linux.git",
+  "short_description": "Powerful NXP Cortex®-A55 based device for embedded Linux.",
+  "url_to_clone": "https://github.com/lvgl/lv_port_linux.git",
   "logos": [
-    "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/f_and_s/logo.svg"
+    "https://static.lvgl.io/lvgl_project_creator/meta/images/f_and_s/logo.svg"
   ],
   "image": "https://raw.githubusercontent.com/lvgl/lv_port_f-and-s_picocoremx93/master/board_images/FS-PicoCore-MX93.png",
   "buy_now_links": [
     "https://www.fs-net.de/en/embedded-modules/computer-on-module-picocore/picocoremx93-with-nxp-imx93-cpu"
   ],
-  "branches": ["release/v9.3"],
-  "getStartedInstructions": "Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/f-and-s_picocoremx93/README.md)",
+  "get_started_instructions": "Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/f-and-s_picocoremx93/README.md)",
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "Framebuffer",
+      "description": "Software rendering to /dev/fb0 with touch via evdev. Stop Weston first. Wayland touch input is not working on this BSP yet.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/f-and-s_picocoremx93/board.defconfig",
+        "configs/fragments/fbdev.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    },
+    {
+      "name": "System libraries",
+      "description": "Use libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the board's SDK.",
+      "defconfigs": [
+        "configs/fragments/system_libs.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
   "settings": []
 }

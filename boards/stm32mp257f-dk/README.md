@@ -9,12 +9,21 @@ Cortex-A35 application processor with a Cortex-M33 real-time core, a VeriSilicon
 GC8000UL 3D GPU and a 1.35 TOPS NPU. The GPU speaks OpenGL ES 3.2, so this board
 runs both LVGL's 2D rendering and its 3D/glTF rendering.
 
-Two ready-made configurations are provided in this folder:
+Each configuration is listed in [`manifest.json`](manifest.json), so the LVGL Editor
+can create and reconfigure the project from it. It's built from
+[`configs/base.defconfig`](../../configs/base.defconfig), this folder's
+[`board.defconfig`](board.defconfig) (UI resolution) and fragments from
+[`configs/fragments/`](../../configs/fragments):
 
-| Defconfig                                              | Rendering                                       | Demo                     |
-| ------------------------------------------------------ | ----------------------------------------------- | ------------------------ |
-| [`wayland.defconfig`](wayland.defconfig)               | Software rendering, Wayland SHM backend         | Widgets                  |
-| [`wayland_3d.defconfig`](wayland_3d.defconfig)         | GPU rendering (NanoVG/GLES) + glTF, Wayland EGL | 3D truck                 |
+| Configuration               | Fragments                              | Rendering                                          |
+| --------------------------- | -------------------------------------- | -------------------------------------------------- |
+| Wayland, software rendering | `wayland_dmabuf`, `sw`, `neon`         | Software, NEON + 2 draw units, Wayland DMABUF      |
+| Wayland, GPU rendering      | `wayland_egl`, `nanovg` (+ `3d`)       | NanoVG on OpenGL ES 3.2, Wayland EGL, optional 3D  |
+| DRM + EGL, GPU rendering    | `drm_egl`, `nanovg` (+ `3d`)           | NanoVG on OpenGL ES 3.2, directly on DRM/KMS       |
+
+For 3D, `3d` enables glTF only. `3d_demos` enables glTF and also runs the 3D truck demo.
+
+Optional fragments for every configuration: `debug`, `asserts`, `demos`, `benchmark`, `system_libs`.
 
 ## Buy
 
@@ -127,24 +136,25 @@ source env/bin/activate
 pip install kconfiglib pcpp
 ```
 
-Make sure the SDK environment has been activated as described above, then select
-one of the two board configurations. Without 3D:
+Make sure the SDK environment has been activated as described above, then
+configure with the fragments of one configuration (the LVGL Editor does this for
+you by writing `project.defconfig`). Software rendering with the demos:
 
 ```shell
-defconfig boards/stm32mp257f-dk/wayland.defconfig
+F=configs/fragments
+cmake -B build -GNinja -DDEFCONFIG="configs/base.defconfig;boards/stm32mp257f-dk/board.defconfig;$F/wayland_dmabuf.defconfig;$F/sw.defconfig;$F/neon.defconfig;$F/demos.defconfig"
 ```
 
-Or with 3D rendering and the glTF truck demo:
+Or GPU rendering with 3D and the glTF truck demo:
 
 ```shell
-defconfig boards/stm32mp257f-dk/wayland_3d.defconfig
+F=configs/fragments
+cmake -B build -GNinja -DDEFCONFIG="configs/base.defconfig;boards/stm32mp257f-dk/board.defconfig;$F/wayland_egl.defconfig;$F/nanovg.defconfig;$F/3d_demos.defconfig"
 ```
 
-Both write a `.config` at the repository root, which you can further tweak with
-`menuconfig`. Then build:
+Then build:
 
 ```shell
-cmake -B build -GNinja
 cmake --build build
 ```
 
@@ -181,21 +191,19 @@ holding them, e.g. `export LV_LINUX_3D_PATH=/home/root/3d`.
 
 #### Driver backends
 
-These configurations use the **Wayland** driver, which is the natural fit on
-OpenSTLinux since Weston is running by default:
+The **Wayland** driver is the natural fit on OpenSTLinux since Weston is
+running by default:
 
-- `wayland.defconfig` uses the DMABUF backend: LVGL renders in software and hands
+- `wayland_dmabuf` (software rendering): LVGL renders in software and hands
   buffers to the compositor through the dmabuf protocol.
-- `wayland_3d.defconfig` uses the EGL backend, which is required for
+- `wayland_egl` + `nanovg` (GPU rendering): the EGL backend, required for
   hardware-accelerated and 3D/glTF rendering.
 
 **DRM/KMS works fine on this board too** if you'd rather drive the display
 directly without a compositor. Stop Weston first
-(`systemctl stop weston-graphical-session`), then configure
-`CONFIG_LV_USE_LINUX_DRM`, with `CONFIG_LV_LINUX_DRM_BACKEND_EGL` for GPU/3D
-rendering, or `CONFIG_LV_LINUX_DRM_BACKEND_FBDEV` for software rendering into
-dumb buffers. LVGL also ships several DRM defconfigs in
-[`lvgl/configs/defconfigs/`](https://github.com/lvgl/lvgl/tree/master/configs/defconfigs).
+(`systemctl stop weston-graphical-session`), then use the `drm_egl` + `nanovg`
+fragments for GPU/3D rendering, or `drm` + `sw` + `neon` for software rendering
+into dumb buffers.
 
 ### Debugging
 

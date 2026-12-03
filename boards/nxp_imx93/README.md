@@ -158,7 +158,7 @@ There are two options:
   -   Required packages to install on host:
 
       ```bash
-      sudo apt install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio python3 python3-pip xz-utils debianutils iputils-ping python3-git python3-jinja2 python3-subunit zstd liblz4-tool file locales libacl1
+      sudo apt install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio python3 python3-pip python3-venv xz-utils debianutils iputils-ping python3-git python3-jinja2 python3-subunit zstd liblz4-tool file locales libacl1
       ```
 
   -   (optional) If you already have the "repo utility", skip this step.
@@ -230,27 +230,31 @@ git clone --recurse-submodules https://github.com/lvgl/lv_port_linux.git
 
 **IMPORTANT**: 
 
-- The default application from lv_port_linux runs the widget demo. To run the benchmark demo, modify `main.c` : 
-
-  ```c
-  /*Create a Demo*/
-  // lv_demo_widgets();
-  // lv_demo_widgets_start_slideshow();
-  lv_demo_benchmark();
-  ```
+- The default application runs the widgets demo (`demos` fragment). To run the benchmark
+  demo instead, add the `benchmark` fragment (see *Choosing a configuration* below).
 
 - The default lvgl config allows you to build the application without the SDK. If you have have access to the SDK, we recommend using Wayland with G2D.
 
   ```bash
-  cmake -B build -DCONFIG=wayland-g2d
+  cmake -B build -DDEFCONFIG="configs/base.defconfig;boards/nxp_imx93/board.defconfig;configs/fragments/wayland_g2d.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
   ```
 
 #### Build using the SDK 
+
+-   Install the Kconfig tools on the host. The configuration is driven by Kconfig
+    (see the [main README](../../README.md)):
+    ```bash
+    python3 -m venv env
+    source env/bin/activate
+    pip install kconfiglib pcpp
+    ```
 
 -   Source the SDK
     ```bash
     # Modify the path according to where you've installed the SDK
     source /opt/fsl-imx-wayland/6.12-styhead/environment-setup-armv8a-poky-linux
+    # Activate the virtual environment again so its python3 comes first
+    source env/bin/activate
     ```
 
 -   Build your application
@@ -262,7 +266,7 @@ git clone --recurse-submodules https://github.com/lvgl/lv_port_linux.git
 
 #### Build using docker
 
-Build the docker image and the lvgl benchmark application:
+Build the docker image and the lvgl application:
 
 ```bash
 cd lv_port_linux
@@ -271,25 +275,32 @@ docker build --platform linux/arm64/v8 -t lvgl-build-arm64-image -f docker/Docke
 # Start the docker image
 docker run -it --rm --platform linux/arm64/v8 -v $(pwd):/app lvgl-build-arm64-image
 
-cmake -B build -DCONFIG=default
+cmake -B build -DDEFCONFIG="configs/base.defconfig;boards/nxp_imx93/board.defconfig;configs/fragments/fbdev.defconfig;configs/fragments/sw.defconfig;configs/fragments/neon.defconfig;configs/fragments/demos.defconfig"
 cmake --build build -j$(nproc)
 ```
 
-#### Modifying the default config
+This builds the "Framebuffer" configuration with the demos.
 
-Adjust `lv_conf.defaults` to select the drivers and libraries that will be compiled by
-modifying the following definitions, setting them to `1` or `0`
+#### Choosing a configuration
 
-You can also start with a default config based on the drivers you want to use,
-you can find a default config for each graphic driver inside the configs folder.
+The configurations of this board are listed in [`manifest.json`](manifest.json). The LVGL Editor
+creates and reconfigures the project from them by writing `project.defconfig` at the repository
+root. Without the Editor, pass the fragments to CMake as above. Each configuration starts with
+`configs/base.defconfig` and [`board.defconfig`](board.defconfig) (UI resolution), followed by
+fragments from [`configs/fragments/`](../../configs/fragments):
 
-You can replace `lv_conf.defaults` manually or use CMake to build another config:
+| Configuration | Fragments | Description |
+| --- | --- | --- |
+| Wayland + G2D | `wayland_g2d`, `sw`, `neon` | Rendering accelerated by NXP's G2D (PXP) in a Wayland window. Needs the NXP Yocto SDK with libg2d. |
+| Framebuffer | `fbdev`, `sw`, `neon` | Software rendering to /dev/fb0 with touch via evdev. Stop Weston first. |
+| DRM | `drm`, `sw`, `neon` | Software rendering to DRM/KMS dumb buffers with touch via evdev. Stop Weston first. |
+| Wayland | `wayland`, `sw`, `neon` | Software rendering in a Wayland window. Keep Weston running. |
 
-```bash
-cmake -B build -DCONFIG=<config_name> 
-```
-
-With `<config_name>` the name of the config without the `.defaults` extension, eg: `configs/wayland.defaults` becomes `wayland`.
+Optional fragments for every configuration: `debug` (logs, CPU/FPS monitor), `asserts`, `demos`,
+`benchmark` and `system_libs` (libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the SDK).
+To try another configuration, delete the `build` folder and run `cmake` with its fragments.
+If `project.defconfig` or `.config` exists at the repository root, move it aside too, otherwise
+CMake ignores the fragments.
 
 ### Run the project 
 
@@ -331,7 +342,8 @@ cd lvgl
 git checkout <branch_name_or_commit_hash>
 ```
 
-The file `main.c` is the default application provided and is configured to run the benchmark demo provided by LVGL library.
+The file `main.c` is the default application provided and runs the demo enabled by the fragments: the benchmark with `benchmark`, otherwise the widgets demo with `demos`.
+If the `ui` folder holds a UI exported from the LVGL Editor, `main.c` initializes it instead of a demo.
 
 The main steps to create your own application are:
 

@@ -124,7 +124,7 @@ If you're using the previously mentioned docker container, this step can be skip
 ```bash
 sudo apt update
 sudo apt install gawk wget git diffstat unzip texinfo gcc build-essential chrpath socat cpio \
-python3 python3-pip python3-pexpect xz-utils debianutils iputils-ping python3-git python3-jinja2 \
+python3 python3-pip python3-venv python3-pexpect xz-utils debianutils iputils-ping python3-git python3-jinja2 \
 libegl1-mesa libsdl1.2-dev python3-subunit mesa-common-dev zstd liblz4-tool file locales
 sudo locale-gen en_US.UTF-8
 sudo apt install python-is-python3
@@ -266,8 +266,21 @@ cd lv_port_linux
 
 ### Build using the SDK
 
+The configuration is driven by Kconfig, so the Kconfig tools are needed on the host.
+Install them in a virtual environment (see the [main README](../../README.md)):
+
+```bash
+python3 -m venv env
+source env/bin/activate
+pip install kconfiglib pcpp
+```
+
+Then source the SDK, activate the virtual environment again so its `python3` comes first,
+and build:
+
 ```bash
 source /opt/karo-wayland/5.10-kirkstone/environment-setup-cortexa55-poky-linux
+source env/bin/activate
 cmake -B build
 cmake --build build -j$(nproc)
 ```

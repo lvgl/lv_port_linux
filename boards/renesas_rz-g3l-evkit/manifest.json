@@ -1,30 +1,144 @@
 {
   "name": "Renesas RZ/G3L-EVKIT",
+  "groups": [
+    "Linux",
+    "Renesas"
+  ],
   "maintainer": "LVGL",
-  "hostOperatingsystem": ["Linux"],
-  "environment": ["CMake"],
+  "host_operating_system": [
+    "Linux"
+  ],
+  "environment": [
+    "CMake"
+  ],
   "hardware": {
-    "chipVendor": "Renesas",
+    "chip_vendor": "Renesas",
     "manufacturer": "Renesas",
     "specs": {
       "MPU": "Quad Cortex-A55",
       "MCU": "Cortex-M33",
       "RAM": "2 GB LPDDR4",
       "Flash": "64 GB eMMC + 16 MB QSPI + Micro SD Card",
-      "GPU": "Arm Mali (OpenGL ES 3.2)"
+      "GPU": "Arm Mali (OpenGL ES 3.2)",
+      "Resolution": "1280x720"
     }
   },
   "description": "The RZ/G3L-EVKIT is Renesas' evaluation kit for the RZ/G3L MPU: a quad-core Cortex-A55 with a Cortex-M33 real-time core, an Arm Mali GPU and a video codec engine, built as a SMARC 2.1.1 module on the Common Carrier Board II. Runs LVGL with multi-threaded software rendering or GPU rendering through NanoVG on OpenGL ES, over Wayland or DRM.",
-  "shortDescription": "Renesas RZ/G3L evaluation kit, a Cortex-A55 SMARC SoM for HMI.",
-  "urlToClone": "https://github.com/lvgl/lv_port_linux.git",
+  "short_description": "Renesas RZ/G3L evaluation kit, a Cortex-A55 SMARC SoM for HMI.",
+  "url_to_clone": "https://github.com/lvgl/lv_port_linux.git",
   "logos": [
-    "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/renesas/logo.svg"
+    "https://static.lvgl.io/lvgl_project_creator/meta/images/renesas/logo.svg"
   ],
   "buy_now_links": [
     "https://www.renesas.com/en/design-resources/boards-kits/rz-g3l-evkit"
   ],
   "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/renesas_rz-g3l-evkit/renesas_rz-g3l-evkit.webp",
-  "branches": ["release/v9.4"],
-  "getStartedInstructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/renesas_rz-g3l-evkit/README.md)",
+  "get_started_instructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://github.com/lvgl/lv_port_linux/tree/master/boards/renesas_rz-g3l-evkit/README.md)",
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "Wayland, software rendering",
+      "description": "NEON-accelerated software rendering with 2 draw units, presented via Wayland DMABUF. Best 2D frame rates.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/renesas_rz-g3l-evkit/board.defconfig",
+        "configs/fragments/wayland_dmabuf.defconfig",
+        "configs/fragments/sw.defconfig",
+        "configs/fragments/neon.defconfig"
+      ]
+    },
+    {
+      "name": "Wayland, GPU rendering",
+      "description": "NanoVG on OpenGL ES (Mali GPU) via Wayland EGL. Lowest CPU usage, required for 3D.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/renesas_rz-g3l-evkit/board.defconfig",
+        "configs/fragments/wayland_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DRM + EGL, GPU rendering",
+      "description": "NanoVG on OpenGL ES (Mali GPU) directly on DRM/KMS. Stop Weston first.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "boards/renesas_rz-g3l-evkit/board.defconfig",
+        "configs/fragments/drm_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    },
+    {
+      "name": "System libraries",
+      "description": "Use libpng, libjpeg-turbo, libwebp, FreeType and GStreamer from the board's SDK.",
+      "defconfigs": [
+        "configs/fragments/system_libs.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
   "settings": []
 }
