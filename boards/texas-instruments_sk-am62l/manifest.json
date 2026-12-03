@@ -29,7 +29,7 @@
   "logos": [
     "https://static.lvgl.io/lvgl_project_creator/meta/images/texas_instruments/logo.svg"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/texas-instruments_sk-am62l/ti-sk-am62l.webp",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/texas_instruments/ti-sk-am62l.webp",
   "buy_now_links": [
     "https://www.ti.com/tool/TMDS62LEVM"
   ],

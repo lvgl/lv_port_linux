@@ -29,7 +29,7 @@
   "logos": [
     "https://static.lvgl.io/lvgl_project_creator/meta/images/nxp/logo.svg"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/nxp_imx93/NXP-imx-93-evaluation-kit.webp",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/nxp/NXP-imx-93-evaluation-kit.webp",
   "buy_now_links": [
     "https://www.nxp.com/design/design-center/development-boards-and-designs/i-mx-evaluation-and-development-boards/i-mx-93-evaluation-kit:i.MX93EVK"
   ],

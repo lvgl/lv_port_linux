@@ -31,7 +31,7 @@
   "buy_now_links": [
     "https://www.st.com/en/evaluation-tools/stm32mp157f-dk2.html"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/stm32mp157f-dk/stm32mp157f-dk.avif",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/st/stm32mp157f-dk.avif",
   "get_started_instructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/stm32mp157f-dk/README.md)",
   "lvgl_version": "v9.6.0",
   "ui_folder_path": "./ui",

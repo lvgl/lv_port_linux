@@ -33,7 +33,7 @@
   "buy_now_links": [
     "https://www.glyn.com/products/computer-on-module/qs-evaluationkits/"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/glyn_ui2-starter-kit/glyn-ui2-starter-kit.jpg",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/glyn/glyn-ui2-starter-kit.jpg",
   "get_started_instructions": "1. Open the project folder and update the submodules: `git submodule update --init --recursive` \n2. Follow the guide in the [README](https://raw.githubusercontent.com/lvgl/lv_port_linux/master/boards/glyn_ui2-starter-kit/README.md)",
   "lvgl_version": "v9.6.0",
   "ui_folder_path": "./ui",
