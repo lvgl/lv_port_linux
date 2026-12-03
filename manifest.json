@@ -1,10 +1,10 @@
 {
   "name": "LVGL on Linux",
-  "group": [
+  "groups": [
     "Linux"
   ],
   "maintainer": "LVGL",
-  "hostOperatingsystem": [
+  "host_operating_system": [
     "Linux"
   ],
   "environment": [
@@ -14,14 +14,16 @@
     "Linux"
   ],
   "description": "Example project to use LVGL on top of Linux graphics stack. Currently supported backends are either legacy framebuffer (fbdev), modern DRM/KMS, SDL2, or Wayland.",
-  "shortDescription": "CMake project for Linux devices supporting various display drivers.",
-  "urlToClone": "https://github.com/lvgl/lv_port_linux",
+  "short_description": "CMake project for Linux devices supporting various display drivers.",
+  "url_to_clone": "https://github.com/lvgl/lv_port_linux",
   "logos": [
-    "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/linux/logo.svg"
+    "https://static.lvgl.io/lvgl_project_creator/meta/images/linux/logo.svg"
   ],
-  "image": "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/linux/logo.svg",
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/linux/logo.svg",
   "hardware": {
-    "Resolution": "800x480?"
+    "specs": {
+      "Resolution": "800x480?"
+    }
   },
   "lvgl_version": "v9.6.0",
   "ui_folder_path": "./ui",
