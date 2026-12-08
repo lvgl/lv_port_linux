@@ -1,0 +1,98 @@
+{
+  "name": "Simulator (Linux)",
+  "groups": [
+    "Simulator"
+  ],
+  "maintainer": "LVGL",
+  "host_operating_system": [
+    "Linux"
+  ],
+  "environment": [
+    "CMake",
+    "SDL"
+  ],
+  "hardware": {
+    "specs": {
+      "Resolution": "800x480?"
+    }
+  },
+  "description": "Run LVGL in a window on your Linux PC, using SDL2 for the display, mouse and keyboard. Rendering is done in software or on the GPU with NanoVG and OpenGL ES. The same project can later be built for an embedded Linux board.",
+  "short_description": "LVGL in an SDL2 window on your Linux PC.",
+  "url_to_clone": "https://github.com/lvgl/lv_port_linux.git",
+  "logos": [
+    "https://static.lvgl.io/lvgl_project_creator/meta/images/linux/logo.svg"
+  ],
+  "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/linux/logo.svg",
+  "get_started_instructions": "1. Install the dependencies listed in the [README](https://github.com/lvgl/lv_port_linux#prerequisites)\n2. `cmake -B build`\n3. `cmake --build build`\n4. `./build/bin/lvglsim`",
+  "lvgl_version": "v9.6.0",
+  "ui_folder_path": "./ui",
+  "defconfig_output_path": "project.defconfig",
+  "configs": [
+    {
+      "name": "SDL",
+      "description": "Window on the desktop (X11 or Wayland) via SDL2, software rendering.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/sdl.defconfig",
+        "configs/fragments/sw.defconfig"
+      ]
+    },
+    {
+      "name": "SDL, GPU rendering",
+      "description": "NanoVG on OpenGL ES in an SDL2 window. Needed for 3D.",
+      "defconfigs": [
+        "configs/base.defconfig",
+        "configs/fragments/sdl_egl.defconfig",
+        "configs/fragments/nanovg.defconfig"
+      ],
+      "options": [
+        {
+          "name": "3D (glTF)",
+          "description": "Load and render glTF/GLB 3D models with the GPU.",
+          "defconfigs": [
+            "configs/fragments/3d.defconfig"
+          ]
+        },
+        {
+          "name": "3D demos",
+          "description": "Run the 3D truck demo. Copy the 3d folder next to the binary.",
+          "defconfigs": [
+            "configs/fragments/3d_demos.defconfig"
+          ]
+        }
+      ]
+    }
+  ],
+  "common_options": [
+    {
+      "name": "Debug",
+      "description": "Warning logs to the terminal, plus CPU usage and FPS monitor.",
+      "defconfigs": [
+        "configs/fragments/debug.defconfig"
+      ]
+    },
+    {
+      "name": "Asserts",
+      "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+      "defconfigs": [
+        "configs/fragments/asserts.defconfig"
+      ]
+    },
+    {
+      "name": "Demos",
+      "description": "Build LVGL's demos (widgets, music, ...). The widgets demo runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/demos.defconfig"
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "description": "Run LVGL's benchmark demo and print the results. Runs when no UI is exported.",
+      "defconfigs": [
+        "configs/fragments/benchmark.defconfig"
+      ]
+    }
+  ],
+  "kconfig_root_path": "Kconfig",
+  "settings": []
+}
